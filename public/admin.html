@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin - Dhruv Unfolded</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { font-family: Arial, sans-serif; max-width:900px; margin:20px auto; padding:10px; }
+    .post { border:1px solid #ddd; padding:12px; margin:12px 0; border-radius:8px; }
+    input, textarea { width:100%; padding:8px; margin:6px 0; box-sizing:border-box; }
+    .controls { margin-top:8px; }
+  </style>
+</head>
+<body>
+  <h1>Admin Panel</h1>
+  <div id="loginBox">
+    <h3>Login</h3>
+    <input id="password" placeholder="Admin password">
+    <button id="loginBtn">Login</button>
+    <p>Default demo password: <strong>1234</strong></p>
+  </div>
+
+  <div id="adminUI" style="display:none;">
+    <button id="logoutBtn">Logout</button>
+    <h3>Create new post</h3>
+    <input id="title" placeholder="Title">
+    <input id="author" placeholder="Author (optional)">
+    <textarea id="content" rows="6" placeholder="Content (HTML allowed)"></textarea>
+    <button id="createBtn">Create</button>
+
+    <h3>Existing posts</h3>
+    <div id="posts"></div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('admin_token') || null;
+    const loginBox = document.getElementById('loginBox');
+    const adminUI = document.getElementById('adminUI');
+
+    async function checkUI() {
+      if (!token) {
+        loginBox.style.display = 'block';
+        adminUI.style.display = 'none';
+      } else {
+        loginBox.style.display = 'none';
+        adminUI.style.display = 'block';
+        loadPosts();
+      }
+    }
+
+    async function login() {
+      const password = document.getElementById('password').value;
+      const res = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password }) });
+      if (res.ok) {
+        const data = await res.json();
+        token = data.token;
+        localStorage.setItem('admin_token', token);
+        checkUI();
+      } else {
+        alert('Login failed');
+      }
+    }
+
+    async function loadPosts() {
+      const res = await fetch('/api/blogs');
+      const blogs = await res.json();
+      const container = document.getElementById('posts');
+      container.innerHTML = '';
+      blogs.forEach(b => {
+        const el = document.createElement('div');
+        el.className = 'post';
+        el.innerHTML = `<h4>${b.title}</h4>
+          <p><em>by ${b.author} • ${new Date(b.createdAt).toLocaleString()}</em></p>
+          <div>${b.content}</div>
+          <div class="controls">
+            <button onclick="deletePost('${b.id}')">Delete</button>
+            <button onclick="editPost('${b.id}')">Edit</button>
+          </div>`;
+        container.appendChild(el);
+      });
+    }
+
+    async function createPost() {
+      const title = document.getElementById('title').value;
+      const author = document.getElementById('author').value;
+      const content = document.getElementById('content').value;
+      const res = await fetch('/api/blogs', { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body: JSON.stringify({ title, author, content }) });
+      if (res.ok) {
+        document.getElementById('title').value = '';
+        document.getElementById('content').value = '';
+        loadPosts();
+      } else {
+        alert('Create failed');
+      }
+    }
+
+    async function deletePost(id) {
+      if (!confirm('Delete this post?')) return;
+      const res = await fetch('/api/blogs/'+id, { method:'DELETE', headers:{'Authorization':'Bearer '+token} });
+      if (res.ok) loadPosts(); else alert('Delete failed');
+    }
+
+    async function editPost(id) {
+      const newTitle = prompt('New title');
+      if (newTitle === null) return;
+      const newContent = prompt('New content (HTML allowed)');
+      if (newContent === null) return;
+      const res = await fetch('/api/blogs/'+id, { method:'PUT', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body: JSON.stringify({ title:newTitle, content:newContent }) });
+      if (res.ok) loadPosts(); else alert('Edit failed');
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', login);
+    document.getElementById('createBtn').addEventListener('click', createPost);
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{ token=null; localStorage.removeItem('admin_token'); checkUI(); });
+
+    checkUI();
+  </script>
+</body>
+</html>

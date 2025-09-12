@@ -1,0 +1,30 @@
+[
+  {
+    "id": "255ac1bf-3519-4ff6-a8d2-0838702e2e0b",
+    "title": "About Me",
+    "content": "<p>Hello! I am Dhruv, a passionate learner and explorer. Welcome to my blog space where I share thoughts, experiences, and stories.</p><p><img src=\"/images/aboutme.jpg\" alt=\"About Me Photo\" style=\"max-width:300px;border-radius:12px;\"></p>",
+    "author": "Dhruv",
+    "createdAt": "2025-09-12T00:00:00.000Z"
+  },
+  {
+    "id": "92ad8991-6aa7-4c0e-b210-7a4eb7430930",
+    "title": "Education",
+    "content": "<p>I am currently pursuing my education in engineering. I enjoy learning about technology, innovation, and problem-solving. My journey is full of curiosity and growth.</p>",
+    "author": "Dhruv",
+    "createdAt": "2025-09-12T00:00:00.000Z"
+  },
+  {
+    "id": "ab3614fa-7749-4349-a40d-a12953cdc54c",
+    "title": "Sports",
+    "content": "<p>Sports have always been an important part of my life. I enjoy playing cricket, football, and also follow international tournaments. Sports teach discipline, teamwork, and persistence.</p>",
+    "author": "Dhruv",
+    "createdAt": "2025-09-12T00:00:00.000Z"
+  },
+  {
+    "id": "52eb3e44-5560-4716-b595-74fd74ed66d7",
+    "title": "Welcome to your new blog!",
+    "content": "This is a starter post. Edit or delete it when logged in as admin.",
+    "author": "System",
+    "createdAt": "2025-09-12T00:00:00.000Z"
+  }
+]

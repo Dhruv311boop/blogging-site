@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Dhruv Unfolded - Blogs</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { font-family: Arial, sans-serif; max-width:900px; margin:20px auto; padding:10px; }
+    header { display:flex; justify-content:space-between; align-items:center; }
+    .post { border:1px solid #ddd; padding:12px; margin:12px 0; border-radius:8px; }
+    .admin-badge { background:#222;color:#fff;padding:6px;border-radius:6px;font-size:12px; }
+    .controls { margin-top:8px; }
+    button { padding:6px 10px; margin-right:6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dhruv Unfolded - Blogs</h1>
+    <div>
+      <a href="/admin.html">Admin</a>
+    </div>
+  </header>
+
+  <main id="posts"></main>
+
+  <script>
+    async function fetchBlogs() {
+      const res = await fetch('/api/blogs');
+      const blogs = await res.json();
+      const container = document.getElementById('posts');
+      container.innerHTML = '';
+      blogs.forEach(b => {
+        const el = document.createElement('div');
+        el.className = 'post';
+        el.innerHTML = `<h2>${b.title}</h2><p><em>by ${b.author} • ${new Date(b.createdAt).toLocaleString()}</em></p><div>${b.content}</div>`;
+        container.appendChild(el);
+      });
+    }
+    fetchBlogs();
+  </script>
+</body>
+</html>
