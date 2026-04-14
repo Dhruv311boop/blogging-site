@@ -44,7 +44,7 @@ function useSearchAutocomplete(onSelect) {
   }, []);
 
   const handleSelect = useCallback((city) => {
-    onSelect(city.lat, city.lon);
+    onSelect(city.lat, city.lon, city.name);
     setQuery(`${city.name}, ${city.country}`);
     setOpen(false);
     setResults([]);

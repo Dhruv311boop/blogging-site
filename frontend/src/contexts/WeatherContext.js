@@ -95,10 +95,12 @@ export function WeatherProvider({ children }) {
   const weatherData = useWeatherData();
   const favoritesData = useFavorites();
   const [unit, setUnit] = useState('metric');
+  const [locationOverride, setLocationOverride] = useState(null);
 
   const { fetchWeatherData } = weatherData;
 
-  const selectCity = useCallback(async (lat, lon) => {
+  const selectCity = useCallback(async (lat, lon, cityName) => {
+    setLocationOverride(cityName || null);
     await fetchWeatherData(lat, lon);
   }, [fetchWeatherData]);
 
@@ -117,8 +119,8 @@ export function WeatherProvider({ children }) {
     favorites: favoritesData.favorites,
     addFavorite: favoritesData.addFavorite,
     removeFavorite: favoritesData.removeFavorite,
-    unit, selectCity, toggleUnit,
-  }), [weatherData, favoritesData, unit, selectCity, toggleUnit]);
+    unit, selectCity, toggleUnit, locationOverride,
+  }), [weatherData, favoritesData, unit, selectCity, toggleUnit, locationOverride]);
 
   return (
     <WeatherContext.Provider value={value}>

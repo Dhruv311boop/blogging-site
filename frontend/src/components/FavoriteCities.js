@@ -14,7 +14,7 @@ export function FavoriteCities() {
           {favorites.map((fav) => (
             <button
               key={fav.id}
-              onClick={() => selectCity(fav.lat, fav.lon)}
+              onClick={() => selectCity(fav.lat, fav.lon, fav.city_name)}
               className="glass-card flex items-center gap-2 !rounded-full !p-0 px-4 py-2 text-sm font-medium text-slate-700 dark:text-white/80 hover:bg-white/30 dark:hover:bg-white/15 transition-all flex-shrink-0 group"
               data-testid={`favorite-${fav.city_name}`}
             >

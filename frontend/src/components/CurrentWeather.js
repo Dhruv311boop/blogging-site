@@ -4,17 +4,18 @@ import { convertTemp, tempUnit, getWeatherIcon, getFullDate } from '@/lib/weathe
 import { MapPin, Heart } from 'lucide-react';
 
 export function CurrentWeather() {
-  const { currentWeather: w, unit, addFavorite, favorites } = useWeather();
+  const { currentWeather: w, unit, addFavorite, favorites, locationOverride } = useWeather();
   if (!w) return null;
 
+  const displayName = locationOverride || w.name;
   const Icon = getWeatherIcon(w.weather[0].main, w.weather[0].icon);
-  const isFav = favorites.some(f => f.city_name === w.name);
+  const isFav = favorites.some(f => f.city_name === displayName);
 
   return (
     <GlassCard className="h-full flex flex-col justify-between" data-testid="current-weather-card">
       <div>
-        <LocationHeader w={w} isFav={isFav} onFavorite={() => {
-          if (!isFav) addFavorite({ city_name: w.name, lat: w.coord.lat, lon: w.coord.lon, country: w.sys.country || '' });
+        <LocationHeader w={w} displayName={displayName} isFav={isFav} onFavorite={() => {
+          if (!isFav) addFavorite({ city_name: displayName, lat: w.coord.lat, lon: w.coord.lon, country: w.sys.country || '' });
         }} />
         <TemperatureDisplay w={w} unit={unit} Icon={Icon} />
       </div>
@@ -23,14 +24,14 @@ export function CurrentWeather() {
   );
 }
 
-function LocationHeader({ w, isFav, onFavorite }) {
+function LocationHeader({ w, displayName, isFav, onFavorite }) {
   return (
     <div className="flex items-start justify-between">
       <div>
         <div className="flex items-center gap-2 mb-1">
           <MapPin className="w-4 h-4 text-sky-500" strokeWidth={2.5} />
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-slate-700 dark:text-white/80">
-            {w.name}, {w.sys.country}
+            {displayName}, {w.sys.country}
           </span>
         </div>
         <p className="text-sm text-slate-600 dark:text-white/60">{getFullDate(w.dt)}</p>
