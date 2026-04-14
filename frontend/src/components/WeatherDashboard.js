@@ -125,7 +125,7 @@ function ErrorNotice({ message }) {
   );
 }
 
-const TEAM = ['Dhruv Chaudhary', 'Shrinjay Jha', 'Dhruv Talwar', 'Kartik'];
+const TEAM = ['Dhruv Chaudhary', 'Shrinjay Jha', 'Dhruv Talwar', 'Kartik', 'Rahul'];
 
 function TeamFooter() {
   return (
