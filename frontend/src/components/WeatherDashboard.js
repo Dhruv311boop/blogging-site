@@ -24,6 +24,7 @@ export default function WeatherDashboard() {
         <DashboardHeader />
         <FavoriteCities />
         <DashboardContent />
+        <TeamFooter />
       </div>
     </div>
   );
@@ -32,7 +33,12 @@ export default function WeatherDashboard() {
 function DashboardHeader() {
   return (
     <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6" data-testid="dashboard-header">
-      <SearchBar />
+      <div className="flex items-center gap-4">
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white" data-testid="app-title">
+          SKY<span className="text-sky-500">PULSE</span>
+        </h1>
+        <SearchBar />
+      </div>
       <div className="flex items-center gap-3">
         <TempToggle />
         <ThemeToggle />
@@ -116,5 +122,24 @@ function ErrorNotice({ message }) {
         <p className="text-slate-600 dark:text-white/70 text-sm">{message}</p>
       </div>
     </div>
+  );
+}
+
+const TEAM = ['Dhruv Chaudhary', 'Shrinjay Jha', 'Dhruv Talwar', 'Kartik'];
+
+function TeamFooter() {
+  return (
+    <footer className="mt-10 pb-4 text-center" data-testid="team-footer">
+      <div className="glass-card inline-flex items-center gap-3 !rounded-full px-6 py-2.5">
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-white/50">Built by</span>
+        <div className="flex items-center gap-2">
+          {TEAM.map((name, i) => (
+            <span key={name} className="text-xs font-medium text-slate-700 dark:text-white/80">
+              {name}{i < TEAM.length - 1 && <span className="text-slate-400 dark:text-white/30 ml-2">&middot;</span>}
+            </span>
+          ))}
+        </div>
+      </div>
+    </footer>
   );
 }
