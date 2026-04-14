@@ -18,21 +18,25 @@ function useWeatherData() {
     setError(null);
     setApiKeyMissing(false);
     try {
-      const [weather, forecastData, aqiData] = await Promise.all([
-        api.getCurrentWeather(lat, lon),
+      const weather = await api.getCurrentWeather(lat, lon);
+      setCurrentWeather(weather);
+
+      // Fetch forecast and AQI in parallel, but don't fail if one errors
+      const [forecastData, aqiData] = await Promise.allSettled([
         api.getForecast(lat, lon),
         api.getAirQuality(lat, lon),
       ]);
-      setCurrentWeather(weather);
-      setForecast(forecastData);
-      setAirQuality(aqiData);
+      if (forecastData.status === 'fulfilled') setForecast(forecastData.value);
+      if (aqiData.status === 'fulfilled') setAirQuality(aqiData.value);
     } catch (err) {
       const status = err?.response?.status;
       if (status === 503) {
         setApiKeyMissing(true);
       } else {
-        setError(err?.response?.data?.detail || err.message || 'Failed to load weather');
-        toast.error('Failed to load weather data');
+        const detail = err?.response?.data?.detail;
+        const msg = detail || 'Unable to load weather for this location. Try a nearby city.';
+        setError(msg);
+        toast.error(msg);
       }
     } finally {
       setLoading(false);

@@ -63,7 +63,7 @@ async def get_current_weather(
             )
             geo_data = geo_res.json()
             if not geo_data:
-                raise HTTPException(404, "City not found")
+                raise HTTPException(422, f"Could not find weather data for '{city}'. Try a nearby larger city.")
             lat = geo_data[0]["lat"]
             lon = geo_data[0]["lon"]
 
@@ -90,7 +90,7 @@ async def get_forecast(lat: float, lon: float):
             timeout=10
         )
         if res.status_code != 200:
-            raise HTTPException(res.status_code, f"Forecast API error: {res.text}")
+            raise HTTPException(502, "Forecast service temporarily unavailable. Please try again.")
         return res.json()
 
 
@@ -104,7 +104,7 @@ async def get_air_quality(lat: float, lon: float):
             timeout=10
         )
         if res.status_code != 200:
-            raise HTTPException(res.status_code, f"Air quality API error: {res.text}")
+            raise HTTPException(502, "Air quality service temporarily unavailable. Please try again.")
         return res.json()
 
 
@@ -118,7 +118,7 @@ async def geocode_city(q: str):
             timeout=10
         )
         if res.status_code != 200:
-            raise HTTPException(res.status_code, f"Geocode API error: {res.text}")
+            raise HTTPException(502, "Geocode service temporarily unavailable. Please try again.")
         return res.json()
 
 

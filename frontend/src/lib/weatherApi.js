@@ -2,9 +2,8 @@ import axios from 'axios';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-export const getCurrentWeather = async (lat, lon, city) => {
-  const params = city ? { city } : { lat, lon };
-  const { data } = await axios.get(`${API}/weather/current`, { params });
+export const getCurrentWeather = async (lat, lon) => {
+  const { data } = await axios.get(`${API}/weather/current`, { params: { lat, lon } });
   return data;
 };
 
