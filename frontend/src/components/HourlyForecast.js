@@ -31,7 +31,7 @@ export function HourlyForecast() {
                 </span>
                 <Icon className="w-7 h-7 text-sky-500 dark:text-sky-400" strokeWidth={2} />
                 <span className="text-sm font-semibold text-slate-800 dark:text-white">
-                  {convertTemp(h.main.temp, unit)}{tempUnit(unit)}
+                  {convertTemp(h.main.temp, unit)}°
                 </span>
                 <span className="text-[10px] text-slate-400 dark:text-white/40">
                   {Math.round(h.pop * 100)}%

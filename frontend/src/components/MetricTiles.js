@@ -1,25 +1,30 @@
 import { useWeather } from '@/contexts/WeatherContext';
 import { GlassCard } from './GlassCard';
 import { convertTemp, tempUnit, getWindDirection } from '@/lib/weatherUtils';
-import { Droplets, Wind, Gauge, Eye } from 'lucide-react';
+import { Droplets, Wind, Gauge, Eye, CloudRain, Thermometer } from 'lucide-react';
 
 export function MetricTiles() {
   const { currentWeather: w, unit } = useWeather();
   if (!w) return null;
 
+  const windSpeed = unit === 'imperial' ? Math.round(w.wind.speed * 2.237) : Math.round(w.wind.speed * 3.6);
+  const windUnit = unit === 'imperial' ? 'mph' : 'km/h';
+  const gustSpeed = w.wind.gust ? (unit === 'imperial' ? Math.round(w.wind.gust * 2.237) : Math.round(w.wind.gust * 3.6)) : null;
+
   const tiles = [
+    {
+      label: 'Wind Speed',
+      value: `${windSpeed}`,
+      sub: `${windUnit} ${getWindDirection(w.wind.deg)}`,
+      extra: gustSpeed ? `Gust: ${gustSpeed} ${windUnit}` : null,
+      icon: Wind,
+      color: 'text-teal-400',
+    },
     {
       label: 'Humidity',
       value: `${w.main.humidity}%`,
       icon: Droplets,
       color: 'text-blue-400',
-    },
-    {
-      label: 'Wind',
-      value: `${unit === 'imperial' ? Math.round(w.wind.speed * 2.237) : Math.round(w.wind.speed * 3.6)} ${unit === 'imperial' ? 'mph' : 'km/h'}`,
-      sub: getWindDirection(w.wind.deg),
-      icon: Wind,
-      color: 'text-teal-400',
     },
     {
       label: 'Pressure',
@@ -34,6 +39,20 @@ export function MetricTiles() {
       sub: 'km',
       icon: Eye,
       color: 'text-emerald-400',
+    },
+    {
+      label: 'Feels Like',
+      value: `${convertTemp(w.main.feels_like, unit)}`,
+      sub: tempUnit(unit),
+      icon: Thermometer,
+      color: 'text-rose-400',
+    },
+    {
+      label: 'Precip. Chance',
+      value: `${w.clouds?.all || 0}%`,
+      sub: 'cloud cover',
+      icon: CloudRain,
+      color: 'text-cyan-400',
     },
   ];
 

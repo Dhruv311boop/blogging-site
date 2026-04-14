@@ -57,7 +57,7 @@ export const convertTemp = (tempC, unit) => {
   return Math.round(tempC);
 };
 
-export const tempUnit = (unit) => unit === 'imperial' ? 'F' : 'C';
+export const tempUnit = (unit) => unit === 'imperial' ? '°F' : '°C';
 
 export const formatTime = (timestamp, timezoneOffset) => {
   const date = new Date((timestamp + timezoneOffset) * 1000);

@@ -36,10 +36,23 @@ export function AqiMeter() {
         />
       </div>
       {pm25 !== undefined && (
-        <p className="text-xs text-slate-400 dark:text-white/40 mt-2">
-          PM2.5: {pm25.toFixed(1)} ug/m3
-        </p>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-3">
+          <PollutantRow label="PM2.5" value={pm25} />
+          <PollutantRow label="PM10" value={airQuality.list[0].components?.pm10} />
+          <PollutantRow label="O3" value={airQuality.list[0].components?.o3} />
+          <PollutantRow label="NO2" value={airQuality.list[0].components?.no2} />
+        </div>
       )}
     </GlassCard>
+  );
+}
+
+function PollutantRow({ label, value }) {
+  if (value === undefined) return null;
+  return (
+    <div className="flex justify-between text-[10px]">
+      <span className="text-slate-500 dark:text-white/40">{label}</span>
+      <span className="text-slate-700 dark:text-white/70 font-medium">{value?.toFixed(1)}</span>
+    </div>
   );
 }
