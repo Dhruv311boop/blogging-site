@@ -1,15 +1,14 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import * as api from '@/lib/weatherApi';
 import { toast } from 'sonner';
 
 const WeatherContext = createContext();
 
-export function WeatherProvider({ children }) {
+/** Handles all weather API fetching + geolocation */
+function useWeatherData() {
   const [currentWeather, setCurrentWeather] = useState(null);
   const [forecast, setForecast] = useState(null);
   const [airQuality, setAirQuality] = useState(null);
-  const [favorites, setFavorites] = useState([]);
-  const [unit, setUnit] = useState('metric');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [apiKeyMissing, setApiKeyMissing] = useState(false);
@@ -40,15 +39,28 @@ export function WeatherProvider({ children }) {
     }
   }, []);
 
-  const selectCity = useCallback(async (lat, lon) => {
-    await fetchWeatherData(lat, lon);
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      fetchWeatherData(51.5074, -0.1278);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => fetchWeatherData(pos.coords.latitude, pos.coords.longitude),
+      () => fetchWeatherData(51.5074, -0.1278)
+    );
   }, [fetchWeatherData]);
 
-  const loadFavorites = useCallback(async () => {
-    try {
-      const data = await api.getFavorites();
-      setFavorites(data);
-    } catch {}
+  return { currentWeather, forecast, airQuality, loading, error, apiKeyMissing, fetchWeatherData };
+}
+
+/** Handles favorites CRUD with MongoDB */
+function useFavorites() {
+  const [favorites, setFavorites] = useState([]);
+
+  useEffect(() => {
+    api.getFavorites()
+      .then(setFavorites)
+      .catch((err) => console.warn('Failed to load favorites:', err));
   }, []);
 
   const addFavorite = useCallback(async (cityData) => {
@@ -59,7 +71,8 @@ export function WeatherProvider({ children }) {
         return [...prev, fav];
       });
       toast.success(`${cityData.city_name} added to favorites`);
-    } catch {
+    } catch (err) {
+      console.warn('Failed to add favorite:', err);
       toast.error('Failed to add favorite');
     }
   }, []);
@@ -69,37 +82,46 @@ export function WeatherProvider({ children }) {
       await api.removeFavorite(id);
       setFavorites(prev => prev.filter(f => f.id !== id));
       toast.success('Removed from favorites');
-    } catch {
+    } catch (err) {
+      console.warn('Failed to remove favorite:', err);
       toast.error('Failed to remove favorite');
     }
   }, []);
 
-  const toggleUnit = useCallback(() => {
-    setUnit(u => u === 'metric' ? 'imperial' : 'metric');
-  }, []);
+  return { favorites, addFavorite, removeFavorite };
+}
 
-  useEffect(() => {
-    loadFavorites();
-  }, [loadFavorites]);
+export function WeatherProvider({ children }) {
+  const weatherData = useWeatherData();
+  const favoritesData = useFavorites();
+  const [unit, setUnit] = useState('metric');
 
-  useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => fetchWeatherData(pos.coords.latitude, pos.coords.longitude),
-        () => fetchWeatherData(51.5074, -0.1278)
-      );
-    } else {
-      fetchWeatherData(51.5074, -0.1278);
-    }
+  const { fetchWeatherData } = weatherData;
+
+  const selectCity = useCallback(async (lat, lon) => {
+    await fetchWeatherData(lat, lon);
   }, [fetchWeatherData]);
 
+  const toggleUnit = useCallback(() => {
+    setUnit(prev => prev === 'metric' ? 'imperial' : 'metric');
+  }, []);
+
+  const value = useMemo(() => ({
+    currentWeather: weatherData.currentWeather,
+    forecast: weatherData.forecast,
+    airQuality: weatherData.airQuality,
+    loading: weatherData.loading,
+    error: weatherData.error,
+    apiKeyMissing: weatherData.apiKeyMissing,
+    fetchWeatherData: weatherData.fetchWeatherData,
+    favorites: favoritesData.favorites,
+    addFavorite: favoritesData.addFavorite,
+    removeFavorite: favoritesData.removeFavorite,
+    unit, selectCity, toggleUnit,
+  }), [weatherData, favoritesData, unit, selectCity, toggleUnit]);
+
   return (
-    <WeatherContext.Provider value={{
-      currentWeather, forecast, airQuality, favorites,
-      unit, loading, error, apiKeyMissing,
-      fetchWeatherData, selectCity, toggleUnit,
-      addFavorite, removeFavorite,
-    }}>
+    <WeatherContext.Provider value={value}>
       {children}
     </WeatherContext.Provider>
   );

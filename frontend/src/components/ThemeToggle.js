@@ -1,11 +1,15 @@
 import { useTheme } from '@/contexts/ThemeContext';
 import { Sun, Moon, Monitor } from 'lucide-react';
 
+const THEME_CONFIG = {
+  light: { Icon: Sun, label: 'Light' },
+  dark: { Icon: Moon, label: 'Dark' },
+  system: { Icon: Monitor, label: 'System' },
+};
+
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-
-  const Icon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
-  const label = theme === 'light' ? 'Light' : theme === 'dark' ? 'Dark' : 'System';
+  const { Icon, label } = THEME_CONFIG[theme] || THEME_CONFIG.system;
 
   return (
     <button

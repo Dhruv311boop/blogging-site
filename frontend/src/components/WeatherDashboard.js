@@ -14,53 +14,61 @@ import { TempToggle } from './TempToggle';
 import { CloudOff, KeyRound } from 'lucide-react';
 
 export default function WeatherDashboard() {
-  const { currentWeather, loading, error, apiKeyMissing } = useWeather();
+  const { currentWeather } = useWeather();
 
   return (
     <div className="relative min-h-screen" data-testid="weather-dashboard">
       <WeatherBackground weather={currentWeather} />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-8">
-        {/* Header */}
-        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6" data-testid="dashboard-header">
-          <SearchBar />
-          <div className="flex items-center gap-3">
-            <TempToggle />
-            <ThemeToggle />
-          </div>
-        </header>
-
-        {/* Favorites */}
+        <DashboardHeader />
         <FavoriteCities />
-
-        {/* Content */}
-        {apiKeyMissing ? (
-          <ApiKeyNotice />
-        ) : loading ? (
-          <LoadingSkeleton />
-        ) : error ? (
-          <ErrorNotice message={error} />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5 mt-6">
-            <div className="md:col-span-2 md:row-span-2 opacity-0 animate-fade-up stagger-1">
-              <CurrentWeather />
-            </div>
-            <div className="md:row-span-2 opacity-0 animate-fade-up stagger-2">
-              <WeeklyForecast />
-            </div>
-            <div className="opacity-0 animate-fade-up stagger-3">
-              <AqiMeter />
-            </div>
-            <div className="opacity-0 animate-fade-up stagger-4">
-              <SunriseSunset />
-            </div>
-            <div className="md:col-span-3 lg:col-span-4 opacity-0 animate-fade-up stagger-5">
-              <HourlyForecast />
-            </div>
-            <MetricTiles />
-          </div>
-        )}
+        <DashboardContent />
       </div>
+    </div>
+  );
+}
+
+function DashboardHeader() {
+  return (
+    <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6" data-testid="dashboard-header">
+      <SearchBar />
+      <div className="flex items-center gap-3">
+        <TempToggle />
+        <ThemeToggle />
+      </div>
+    </header>
+  );
+}
+
+function DashboardContent() {
+  const { loading, error, apiKeyMissing } = useWeather();
+
+  if (apiKeyMissing) return <ApiKeyNotice />;
+  if (loading) return <LoadingSkeleton />;
+  if (error) return <ErrorNotice message={error} />;
+  return <WeatherGrid />;
+}
+
+function WeatherGrid() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5 mt-6">
+      <div className="md:col-span-2 md:row-span-2 opacity-0 animate-fade-up stagger-1">
+        <CurrentWeather />
+      </div>
+      <div className="md:row-span-2 opacity-0 animate-fade-up stagger-2">
+        <WeeklyForecast />
+      </div>
+      <div className="opacity-0 animate-fade-up stagger-3">
+        <AqiMeter />
+      </div>
+      <div className="opacity-0 animate-fade-up stagger-4">
+        <SunriseSunset />
+      </div>
+      <div className="md:col-span-3 lg:col-span-4 opacity-0 animate-fade-up stagger-5">
+        <HourlyForecast />
+      </div>
+      <MetricTiles />
     </div>
   );
 }

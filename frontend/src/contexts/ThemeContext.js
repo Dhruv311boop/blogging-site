@@ -1,35 +1,49 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 
 const ThemeContext = createContext();
+
+function getSystemTheme() {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function resolveTheme(theme) {
+  return theme === 'system' ? getSystemTheme() : theme;
+}
+
+function applyThemeToDOM(resolved) {
+  const root = document.documentElement;
+  root.classList.remove('light', 'dark');
+  root.classList.add(resolved);
+}
+
+function getNextTheme(current) {
+  if (current === 'light') return 'dark';
+  if (current === 'dark') return 'system';
+  return 'light';
+}
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('weather-theme') || 'system';
-    } catch {
+    } catch (err) {
+      console.warn('Failed to read theme from localStorage:', err);
       return 'system';
     }
   });
 
-  const getResolved = useCallback((t) => {
-    if (t === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    return t;
-  }, []);
-
-  const [resolvedTheme, setResolvedTheme] = useState(() => getResolved(theme));
+  const [resolvedTheme, setResolvedTheme] = useState(() => resolveTheme(theme));
 
   useEffect(() => {
-    const resolved = getResolved(theme);
+    const resolved = resolveTheme(theme);
     setResolvedTheme(resolved);
-    const root = document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(resolved);
+    applyThemeToDOM(resolved);
     try {
       localStorage.setItem('weather-theme', theme);
-    } catch {}
-  }, [theme, getResolved]);
+    } catch (err) {
+      console.warn('Failed to persist theme:', err);
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (theme !== 'system') return;
@@ -37,19 +51,22 @@ export function ThemeProvider({ children }) {
     const handler = () => {
       const resolved = mq.matches ? 'dark' : 'light';
       setResolvedTheme(resolved);
-      document.documentElement.classList.remove('light', 'dark');
-      document.documentElement.classList.add(resolved);
+      applyThemeToDOM(resolved);
     };
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme(t => t === 'light' ? 'dark' : t === 'dark' ? 'system' : 'light');
-  };
+  const toggleTheme = useCallback(() => {
+    setTheme(current => getNextTheme(current));
+  }, []);
+
+  const value = useMemo(() => ({
+    theme, resolvedTheme, setTheme, toggleTheme,
+  }), [theme, resolvedTheme, setTheme, toggleTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );
